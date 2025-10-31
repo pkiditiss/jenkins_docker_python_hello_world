@@ -1,0 +1,36 @@
+pipeline{
+	agent any
+	enviornment{
+	DOCKER_IMAGE='hello-world-python:1.0'
+	}
+	stages{
+		stage("Ckeckout"){
+			steps{
+				git barnch:'main',url:"https://github.com/pkiditiss/jenkins_docker_python_hello_world.git"
+			}
+			}
+		stage('Docker Build'){
+			steps{
+				script{
+					if(file exists('Dockerfile')){
+						sh"docker build -t ${env.DOCKER_IMAGE} ."
+					}
+					else{
+						error "dockerfile not found in the workspace"
+					}
+		stage("Docker Run (Optional)"){
+			steps{
+				sh "docker run --rm ${env.DOCKER_IMAGE}"
+			}
+		}
+	}
+	post{
+		success{
+			echo 'Python application Docker Image build successfully'
+			}
+		failure{
+			echo 'Docker build or run failed'
+			}
+		}
+	}
+}
